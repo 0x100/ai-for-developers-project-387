@@ -11,6 +11,12 @@ function time(start: string) {
   return start.slice(11, 16);
 }
 
+function endTime(start: string, durationMinutes: number) {
+  const [hours, minutes] = start.slice(11, 16).split(":").map(Number);
+  const end = hours * 60 + minutes + durationMinutes;
+  return `${String(Math.floor(end / 60) % 24).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}`;
+}
+
 function interval(booking: Booking) {
   return `${dayLabel.format(new Date(booking.startsAt))} · ${time(booking.startsAt)}–${time(booking.endsAt)} МСК`;
 }
@@ -82,10 +88,17 @@ export async function showBooking(eventTypeId: string, signal: AbortSignal) {
   schedule.hidden = false;
   let startsAt = "";
 
-  function selectDay(day: SlotDay) {
+  function resetSelection() {
     startsAt = "";
     submit.disabled = true;
     selection.textContent = "Выберите свободное время.";
+    for (const option of times.querySelectorAll("button")) {
+      option.ariaPressed = "false";
+    }
+  }
+
+  function selectDay(day: SlotDay) {
+    resetSelection();
     document.querySelector("#day")!.textContent = dayLabel.format(new Date(day.date));
     for (const button of dates.querySelectorAll("button")) {
       button.ariaPressed = String(button.value === day.date);
@@ -104,7 +117,7 @@ export async function showBooking(eventTypeId: string, signal: AbortSignal) {
         }
         startsAt = start;
         notice.textContent = "";
-        selection.textContent = `${dayLabel.format(new Date(start))} · ${time(start)} МСК`;
+        selection.textContent = `${dayLabel.format(new Date(start))} · ${time(start)}–${endTime(start, type.durationMinutes)} МСК`;
         submit.disabled = false;
         guest.focus();
       };
@@ -147,6 +160,7 @@ export async function showBooking(eventTypeId: string, signal: AbortSignal) {
       const updated = await listSlots({ query: { eventTypeId }, signal });
       if (signal.aborted) return;
       if (!updated.data) {
+        resetSelection();
         schedule.hidden = true;
         status.textContent = "Это время уже занято. Не удалось загрузить расписание. Обновите страницу.";
         return;
