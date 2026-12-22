@@ -1,0 +1,25 @@
+name: Install OpenCode and calendar skills
+description: Prepare an ephemeral GitHub-hosted runner
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24.x
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: mattpocock/skills
+        ref: 6634aff3416b6cd9cc6ac825ab68349096ff35eb
+        path: .runner-skills
+        persist-credentials: false
+    - shell: bash
+      run: |
+        mkdir -p ~/.agents/skills
+        cp -R .runner-skills/skills/engineering/* ~/.agents/skills/
+        mv .runner-skills "$RUNNER_TEMP/skills-source"
+        for skill in triage to-spec to-tickets implement-spec code-review tdd; do
+          test -s "$HOME/.agents/skills/$skill/SKILL.md"
+        done
+        npm install --global @opencode/cli@2.5.1
+        opencode --version
+        echo 'MODEL=opencode/deepseek-v4.1-flash' >> "$GITHUB_ENV"

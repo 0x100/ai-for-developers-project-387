@@ -8,6 +8,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 26.13.0
@@ -15,3 +17,40 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm run check
+
+  browser:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify PR head
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git rev-parse HEAD | tee head-sha.txt
+          test "$(cat head-sha.txt)" = "$EXPECTED_SHA"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26.13.0
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npm run build
+      - name: Run browser scenarios
+        shell: bash
+        run: |
+          npm run e2e -- --trace on --reporter=list 2>&1 | tee scenarios.txt
+          test -n "$(find test-results -name trace.zip -print -quit)"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: browser-${{ github.event.pull_request.head.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          path: |
+            head-sha.txt
+            scenarios.txt
+            test-results/**/trace.zip

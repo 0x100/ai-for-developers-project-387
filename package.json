@@ -10,8 +10,8 @@
   "scripts": {
     "build": "npm run generate && vite build",
     "start": "node server/index.ts",
-    "lint": "oxlint web server test",
-    "test": "node --test test/*.test.ts",
+    "lint": "oxlint web server test automation",
+    "test": "node --test test/*.test.ts automation/*.test.mjs",
     "e2e": "playwright test",
     "check": "npm run build && npm run lint && tsc --noEmit && npm test && npm run e2e",
     "pregenerate": "node -e \"require('node:fs').rmSync('generated', { recursive: true, force: true })\"",
