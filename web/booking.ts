@@ -80,11 +80,12 @@ export async function showBooking(eventTypeId: string, signal: AbortSignal) {
     return;
   }
 
+  const durationMinutes = type.durationMinutes;
   status.textContent = "";
   form.reset();
   notice.textContent = "";
   schedule.querySelector("h1")!.textContent = type.title;
-  schedule.querySelector(".demo-note")!.textContent = `${type.durationMinutes} мин · Московское время (UTC+3)`;
+  schedule.querySelector(".demo-note")!.textContent = `${durationMinutes} мин · Московское время (UTC+3)`;
   schedule.hidden = false;
   let startsAt = "";
 
@@ -117,7 +118,7 @@ export async function showBooking(eventTypeId: string, signal: AbortSignal) {
         }
         startsAt = start;
         notice.textContent = "";
-        selection.textContent = `${dayLabel.format(new Date(start))} · ${time(start)}–${endTime(start, type.durationMinutes)} МСК`;
+        selection.textContent = `${dayLabel.format(new Date(start))} · ${time(start)}–${endTime(start, durationMinutes)} МСК`;
         submit.disabled = false;
         guest.focus();
       };
