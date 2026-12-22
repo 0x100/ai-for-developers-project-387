@@ -23,7 +23,9 @@ test("владелец исправляет занятый ID и публику�
   await published.click();
   await expect(selection).toHaveText("Выберите свободное время.");
   await expect(selection).not.toContainText(/\d{2}:\d{2}–\d{2}:\d{2} МСК/);
-  const slots = page.getByRole("group", { name: "Время" }).getByRole("button");
+  const times = page.getByRole("group", { name: "Время" });
+  const slots = times.getByRole("button");
+  const selected = times.getByRole("button", { pressed: true });
   await expect(slots.first()).toHaveText("09:00");
   await expect(slots.last()).toHaveText("17:15");
   await expect(slots.filter({ hasText: "–" })).toHaveCount(0);
@@ -32,13 +34,13 @@ test("владелец исправляет занятый ID и публику�
 
   await page.getByRole("button", { name: "13:15", exact: true }).click();
   await expect(selection).toContainText(/(?:пн|вт|ср|чт|пт|сб|вс),\s+\d{1,2}\s+[а-яё]+\s+·\s+13:15–14:00\s+МСК/iu);
-  await expect(page.getByRole("button", { name: "13:15", pressed: true })).toBeVisible();
+  await expect(selected).toHaveText(["13:15"]);
   await expect(submitBooking).toBeEnabled();
 
   await page.getByRole("button", { name: "13:30", exact: true }).click();
   await expect(selection).toContainText(/· 13:30–14:15 МСК/);
   await expect(selection).not.toContainText("13:15–14:00 МСК");
-  await expect(page.getByRole("button", { name: "13:30", pressed: true })).toBeVisible();
+  await expect(selected).toHaveText(["13:30"]);
 
   await page.getByRole("button", { name: "17:15", exact: true }).click();
   await expect(selection).toContainText(/· 17:15–18:00 МСК/);
@@ -48,7 +50,7 @@ test("владелец исправляет занятый ID и публику�
   await expect(selection).toHaveText("Выберите свободное время.");
   await expect(selection).not.toContainText("17:15–18:00 МСК");
   await expect(page.getByRole("button", { name: "Подтвердить запись" })).toBeDisabled();
-  await expect(page.getByRole("group", { name: "Время" }).getByRole("button", { pressed: true })).toHaveCount(0);
+  await expect(selected).toHaveCount(0);
   await page.getByRole("button", { name: "09:00", exact: true }).click();
   await expect(selection).toContainText(/· 09:00–09:45 МСК/);
 
@@ -63,10 +65,9 @@ test("владелец исправляет занятый ID и публику�
 
   await page.getByRole("link", { name: "Выбрать другую встречу" }).click();
   await published.click();
+  await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
   await expect(page.locator("#confirmation")).toBeHidden();
-  await expect(page.getByRole("heading", { name: title })).toBeVisible();
-  const nextDates = page.getByRole("group", { name: "Дата" }).getByRole("button");
-  await nextDates.nth(1).click();
+  await dates.nth(1).click();
   await expect(selection).toHaveText("Выберите свободное время.");
   const day = await page.locator("#day").textContent();
   await page.getByRole("button", { name: "13:15", exact: true }).click();
