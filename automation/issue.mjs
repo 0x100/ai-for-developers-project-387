@@ -86,11 +86,11 @@ function respond() {
   const instructions = {
     explain: "Дай краткий ответ в Markdown. Ничего не меняй.",
     "to-spec": "Примени скилл to-spec. Верни только текст спецификации Markdown, включая основной, негативный и соседний сценарии.",
-    "to-tickets": 'Примени to-tickets. Верни только JSON-массив объектов {"title":"…","body":"Markdown с критериями","blockedBy":[]}. Зависимости по порядковому номеру с 1.',
+    "to-tickets": 'Примени to-tickets. Верни только JSON-массив объектов {"title":"…","body":"Markdown с критериями","blockedBy":[]}. Все три поля обязательны. Для первой задачи blockedBy — пустой массив [], для зависимых — номера предшественников с 1, например [1].',
     "implement-spec": "Примени implement-spec, tdd и code-review. Линейные тикеты реализуй в одном рабочем каталоге по зависимостям. Начни с тестов. Проверь итоговый diff логически. Верни описание для PR с разделами Изменение, Риск и Откат. Проверки выполнит CI.",
     fix: "Внеси только запрошенную правку в файлы текущего PR и коротко объясни её.",
   };
-  const answer = ask(`Прочитай docs/agents/ и нужные скиллы. ${instructions[mode]}\nКоманда владельца: ${prompt}\nКонтекст GitHub:\n${context}`);
+  const answer = ask(`Прочитай docs/agents/ и нужные скиллы.\nКонтекст GitHub:\n${context}\nКоманда владельца: ${prompt}\n${instructions[mode]}`);
   if (mode === "to-spec") {
     const spec = createIssue(number, "Спецификация · " + event.issue.title, answer);
     comment(`Спецификация #${spec.number} готова к проверке.`);
