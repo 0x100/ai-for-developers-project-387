@@ -86,6 +86,7 @@ jobs:
           BRANCH: ${{ steps.task.outputs.branch }}
           MODE: ${{ steps.task.outputs.mode }}
           TITLE: ${{ github.event.issue.title }}
+          TICKETS: ${{ steps.task.outputs.tickets }}
         run: |
           git config user.name opencode-agent
           git config user.email opencode-agent@users.noreply.github.com
@@ -97,9 +98,9 @@ jobs:
             exit 0
           fi
           if [[ "$MODE" == fix ]]; then
-            git commit -m "fix: учесть замечание к календарю (#$NUMBER)"
+            git commit -m "fix: учесть замечание к календарю ($TICKETS)"
           else
-            git commit -m "feat: реализовать задачу календаря (#$NUMBER)"
+            git commit -m "feat: реализовать задачу календаря ($TICKETS)"
           fi
           gh auth setup-git
           git push origin "HEAD:refs/heads/$BRANCH"
@@ -121,12 +122,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh pr comment "$NUMBER" --body-file "$RUNNER_TEMP/answer.md"
       - name: Report stop without a model
-        if: always() && (failure() || steps.budget.outputs.reason == 'limit_exhausted')
+        if: always() && (failure() || cancelled() || steps.budget.outputs.reason == 'limit_exhausted')
         env:
           GH_TOKEN: ${{ github.token }}
-          REASON: ${{ steps.budget.outputs.reason || steps.model.outputs.reason || 'infra' }}
+          REASON: ${{ steps.budget.outputs.reason || steps.model.outputs.reason || (job.status == 'cancelled' && 'cancelled') || 'infra' }}
+          SOURCE_SHA: ${{ steps.task.outputs.sha }}
           IS_PR: ${{ !!(github.event.issue.pull_request || github.event.pull_request) }}
         run: |
           sha="$GITHUB_SHA"
-          if [[ "$IS_PR" == true ]]; then sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq .head.sha); fi
+          if [[ -n "$SOURCE_SHA" ]]; then sha="$SOURCE_SHA"
+          elif [[ "$IS_PR" == true ]]; then sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq .head.sha); fi
           gh issue comment "$NUMBER" --body "Нужен человек · $REASON · $sha · [Логи]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"

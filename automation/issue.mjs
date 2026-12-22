@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { ask } from "./ask.mjs";
-import { command, parsePlan, verifyBranch } from "./commands.mjs";
+import { command, parsePlan, ticketMarker, ticketRefs, verifyApproval, verifyBlockers, verifyBranch } from "./commands.mjs";
 
 const env = process.env;
 const event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, "utf8"));
@@ -15,6 +15,11 @@ function api(path, body) {
   const args = ["api", `repos/${repo}/${path}`];
   if (body) args.push("--input", "-");
   return JSON.parse(execFileSync("gh", args, { input: JSON.stringify(body), encoding: "utf8" }));
+}
+
+function list(path) {
+  const args = ["api", `repos/${repo}/${path}?per_page=100`, "--paginate", "--slurp"];
+  return JSON.parse(execFileSync("gh", args, { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 })).flat();
 }
 
 function describe(issue) {
@@ -34,13 +39,14 @@ function createIssue(parent, title, body) {
 function prepare() {
   const { mode, prompt } = command(event);
   const issue = api(`issues/${number}`);
-  const comments = api(`issues/${number}/comments?per_page=100`);
+  const comments = list(`issues/${number}/comments`);
   let context = [describe(issue), ...comments.map(c => `@${c.user.login}: ${c.body}`)].join("\n");
   output("mode", mode);
   if (mode === "fix") {
     const pr = api(`pulls/${number}`);
     verifyBranch(pr, event.repository);
     output("sha", pr.head.sha);
+    output("tickets", ticketRefs(pr.body));
     git("fetch", "--no-tags", "origin", pr.head.sha);
     const paths = git("diff", "--name-only", `${pr.base.sha}...${pr.head.sha}`).split("\n");
     if (paths.some(path => !/^(web|server|test)\//.test(path))) throw new Error("Проверьте область PR");
@@ -49,25 +55,25 @@ function prepare() {
   }
   if (mode === "to-tickets" || mode === "implement-spec") {
     const spec = Number(prompt.match(/#(\d+)/)?.[1]);
-    const specs = api(`issues/${number}/sub_issues`);
+    const specs = list(`issues/${number}/sub_issues`);
     const parent = specs.find(child => child.number === spec);
     if (!parent) throw new Error("Нужна связанная спецификация");
     context += "\n" + describe(parent);
     output("spec", spec);
-    const tickets = api(`issues/${spec}/sub_issues`);
+    const tickets = list(`issues/${spec}/sub_issues`);
     if (mode === "to-tickets" && tickets.length) throw new Error("У спецификации уже есть тикеты");
     if (mode === "implement-spec") {
-      const ids = [number, spec, ...tickets.map(t => t.number)];
-      const approval = comments.find(c => c.user.login === event.repository.owner.login &&
-        c.body.startsWith("Согласовано") && prompt.includes(c.html_url) &&
-        ids.slice(1).every(n => new RegExp(`#${n}\\b`).test(c.body)));
-      if (!approval || !tickets.length) throw new Error("Требуется ссылка на согласование спецификации и всех тикетов");
+      const approval = verifyApproval({ owner: event.repository.owner.login, prompt, comments, spec: parent, tickets });
+      verifyBlockers(tickets, list(`issues/${spec}/dependencies/blocked_by`));
       for (const ticket of tickets) {
-        const blockers = api(`issues/${ticket.number}/dependencies/blocked_by`);
+        const blockers = list(`issues/${ticket.number}/dependencies/blocked_by`);
+        verifyBlockers(tickets, blockers);
         context += "\n" + describe(ticket) + "\nЗависит от " + blockers.map(t => "#" + t.number).join(", ");
       }
+      const ids = [number, spec, ...tickets.map(t => t.number)];
+      output("tickets", tickets.map(t => "#" + t.number).join(" "));
       output("branch", `agent/issue-${number}`);
-      writeFileSync(`${env.RUNNER_TEMP}/links.md`, `Обращение #${number}, спецификация #${spec}. [Согласовано](${approval.html_url})\n\n` +
+      writeFileSync(`${env.RUNNER_TEMP}/links.md`, `Обращение #${number}, спецификация #${spec}. [Согласовано](${approval})\n\n` +
         ids.map(id => "Closes #" + id).join("\n"));
     }
   }
@@ -95,7 +101,7 @@ function respond() {
       for (const id of draft.blockedBy) api(`issues/${ticket.number}/dependencies/blocked_by`, { issue_id: created[id - 1].id });
       created.push(ticket);
     }
-    comment(`Спецификация #${env.SPEC}. Тикеты: ${created.map(t => "#" + t.number).join(", ")}. Проверьте объём перед реализацией.`);
+    comment(`${ticketMarker(env.SPEC, created)}\nСпецификация #${env.SPEC}. Тикеты: ${created.map(t => "#" + t.number).join(", ")}. Проверьте объём перед реализацией.`);
   } else if (mode === "explain") {
     comment(answer);
   } else {

@@ -31,3 +31,36 @@ export function parsePlan(text) {
   }
   return tickets;
 }
+
+export function ticketMarker(spec, tickets) {
+  const numbers = tickets.map(t => t.number).sort((a, b) => a - b);
+  return `<!-- tickets-ready:${spec}:${numbers.join(",")} -->`;
+}
+
+export function verifyApproval({ owner, prompt, comments, spec, tickets }) {
+  const marker = ticketMarker(spec.number, tickets);
+  const publication = comments.find(c => c.user.login === "github-actions[bot]" && c.body.startsWith(marker));
+  if (!publication || !tickets.length) throw new Error("Не подтверждена публикация всех тикетов");
+  const issues = [spec, ...tickets];
+  const approval = comments.find(c => c.user.login === owner && prompt.split(/\s+/).includes(c.html_url));
+  if (!approval || approval.created_at <= publication.created_at ||
+      !approval.body.startsWith("Согласовано") ||
+      !issues.every(issue => new RegExp(`#${issue.number}\\b`).test(approval.body))) {
+    throw new Error("Требуется ссылка на согласование спецификации и всех тикетов после их публикации");
+  }
+  if (issues.some(issue => !issue.updated_at || issue.updated_at > approval.created_at)) {
+    throw new Error("Спецификацию и тикеты нужно согласовать заново");
+  }
+  return approval.html_url;
+}
+
+export function verifyBlockers(tickets, blockers) {
+  const external = blockers.find(b => b.state === "open" && !tickets.some(t => t.id === b.id));
+  if (external) throw new Error(`Открыта внешняя зависимость: ${external.html_url}`);
+}
+
+export function ticketRefs(body) {
+  const [, links = ""] = (body ?? "").split(/\r?\n\r?\n/, 2);
+  // Первые две строки Closes в links.md закрывают обращение и спецификацию.
+  return [...links.matchAll(/^Closes (#\d+)$/gm)].slice(2).map(match => match[1]).join(" ");
+}
