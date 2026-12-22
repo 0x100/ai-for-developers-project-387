@@ -1,0 +1,11 @@
+**
+!package.json
+!package-lock.json
+!index.html
+!tsconfig.json
+!contract/
+!web/
+!server/
+**/.env*
+**/.codex
+**/node_modules

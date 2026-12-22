@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 410" fill="none">
+  <defs>
+    <linearGradient id="spine" x2="0.9" y2="0.5">
+      <stop stop-color="#a18bff"/>
+      <stop offset=".5" stop-color="#7859f3"/>
+      <stop offset="1" stop-color="#6547e8"/>
+    </linearGradient>
+    <linearGradient id="paper" x2=".8" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".58" stop-color="#fcfbff"/>
+      <stop offset="1" stop-color="#eae6ff"/>
+    </linearGradient>
+    <linearGradient id="edges" x2="1" y2=".22">
+      <stop stop-color="#d5cdff"/>
+      <stop offset=".72" stop-color="#b5a7f9"/>
+      <stop offset=".96" stop-color="#9077ef"/>
+      <stop offset="1" stop-color="#b5a4ff"/>
+    </linearGradient>
+    <linearGradient id="wire" x2=".75" y2=".5">
+      <stop stop-color="#39297d"/>
+      <stop offset=".36" stop-color="#7265bb"/>
+      <stop offset=".65" stop-color="#3d2c82"/>
+      <stop offset="1" stop-color="#291868"/>
+    </linearGradient>
+    <linearGradient id="date" x2="0" y2="1">
+      <stop stop-color="#d9d3ff"/>
+      <stop offset="1" stop-color="#e9e5ff"/>
+    </linearGradient>
+    <linearGradient id="coral" x2=".65" y2="1">
+      <stop stop-color="#ffab61"/>
+      <stop offset="1" stop-color="#ff6548"/>
+    </linearGradient>
+    <linearGradient id="case" x1="1" x2=".43" y2="1">
+      <stop stop-color="#ffceb1"/>
+      <stop offset=".4" stop-color="#ff9764"/>
+      <stop offset=".75" stop-color="#fa5a3f"/>
+      <stop offset="1" stop-color="#ff9262"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".45" y2="1">
+      <stop stop-color="#ffe2c4"/>
+      <stop offset=".53" stop-color="#ffae75"/>
+      <stop offset="1" stop-color="#ff865b"/>
+    </linearGradient>
+    <linearGradient id="dial" x2=".28" y2="1">
+      <stop stop-color="#ffe4cf"/>
+      <stop offset=".45" stop-color="#fffaf2"/>
+      <stop offset="1" stop-color="#fff4e8"/>
+    </linearGradient>
+    <filter id="blur" x="-60%" y="-200%" width="220%" height="500%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <filter id="lift" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="3" dy="6" stdDeviation="4" flood-color="#3e1588" flood-opacity=".17"/>
+    </filter>
+    <g id="ring">
+      <ellipse cx="9" cy="27" rx="12" ry="10" fill="#bba9ff"/>
+      <ellipse cx="9" cy="25" rx="11" ry="10" fill="#412c9b"/>
+      <path d="M-14 0C-14-36 11-35 11-6V25" stroke="url(#wire)" stroke-width="13"/>
+      <circle cx="11" cy="24" r="6.5" fill="#291868"/>
+      <path d="M-17-2C-16-29 5-33 10-13" stroke="#ada0ee" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <rect id="slot" width="31" height="28" rx="7" fill="url(#date)"/>
+    <g id="week">
+      <use href="#slot"/>
+      <use href="#slot" x="43"/>
+      <use href="#slot" x="86"/>
+      <use href="#slot" x="129"/>
+      <use href="#slot" x="172"/>
+      <use href="#slot" x="215"/>
+    </g>
+    <path id="tick" d="M0-57v6M0 57v-6" stroke="#645286" stroke-width="4" stroke-linecap="round"/>
+    <path id="spark" d="M0-18Q2-2 16 0Q2 2 0 18Q-2 2-16 0Q-2-2 0-18Z"/>
+  </defs>
+
+  <path d="M124 170C23 194-7 266 65 277S314 228 412 172C474 136 456 90 359 110"
+    stroke="#b09af8" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 8"/>
+  <use href="#spark" transform="translate(48 111) rotate(-8)" fill="#ff9062"/>
+  <use href="#spark" transform="translate(435 73) scale(1.2)" fill="#8a6afa"/>
+  <use href="#spark" transform="translate(58 328) scale(.8)" fill="#9277f9"/>
+  <circle cx="33.5" cy="222" r="6" fill="#a88fff"/>
+  <circle cx="449" cy="203" r="5" fill="#ff9867"/>
+  <g filter="url(#blur)" fill="#6043bb">
+    <ellipse cx="229" cy="358" rx="142" ry="10" opacity=".19"/>
+    <ellipse cx="353" cy="374" rx="76" ry="8" opacity=".25"/>
+  </g>
+
+  <g transform="matrix(1 -.15 -.094 .986 94 87)">
+    <path d="M0 224V63H315V239A24 24 0 0 1 291 263H43A24 24 0 0 1 28 258L9 243A24 24 0 0 1 0 224Z" fill="#694be4"/>
+    <path d="M0 224V62H310V235A24 24 0 0 1 286 259H38A24 24 0 0 1 23 254L9 243A24 24 0 0 1 0 224Z" fill="url(#edges)"/>
+    <path d="M7 62H303V230A24 24 0 0 1 279 254H31A24 24 0 0 1 7 230Z" fill="#dcd5ff" stroke="#eeeaff" stroke-width="2"/>
+    <rect width="296" height="248" rx="24" fill="url(#paper)" stroke="#eeeaff"/>
+    <path d="M275 4H285L306 20A24 24 0 0 1 315 39V78L285 55Z" fill="#5235c4"/>
+    <path d="M0 63V24A24 24 0 0 1 24 0H272A24 24 0 0 1 296 24V63Z" fill="url(#spine)"/>
+    <path d="M2 42V24A22 22 0 0 1 24 2H271" stroke="#d4c6ff" stroke-width="2" opacity=".6"/>
+    <use href="#ring" x="60"/>
+    <use href="#ring" x="148"/>
+    <use href="#ring" x="236"/>
+    <g transform="translate(25 84)">
+      <use href="#week"/>
+      <use href="#week" y="38"/>
+      <use href="#week" y="76"/>
+      <use href="#week" y="114"/>
+    </g>
+    <g transform="translate(126.5 135) rotate(3)" filter="url(#lift)">
+      <rect x="-22" y="-17" width="44" height="40" rx="11" fill="#ed5d3b"/>
+      <rect x="-22" y="-20" width="44" height="40" rx="11" fill="url(#coral)"/>
+      <path d="M-11 0L-3 8 11-9" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <g transform="translate(349 280) rotate(8) scale(.96 1)">
+    <circle r="85" cy="4" fill="#502890" opacity=".23" filter="url(#blur)"/>
+    <circle r="88" cx="11" cy="6" fill="url(#case)" filter="url(#lift)"/>
+    <circle r="87" fill="url(#rim)" stroke="#ffca98" stroke-width="2"/>
+    <circle r="72" fill="url(#dial)" stroke="#ffdea7" stroke-width="3"/>
+    <path d="M-72 0a72 72 0 0 1 144 0a72 67 0 0 0-144 0" fill="#ee7448"/>
+    <use href="#tick"/>
+    <use href="#tick" transform="rotate(30)"/>
+    <use href="#tick" transform="rotate(60)"/>
+    <use href="#tick" transform="rotate(90)"/>
+    <use href="#tick" transform="rotate(120)"/>
+    <use href="#tick" transform="rotate(150)"/>
+    <g filter="url(#lift)">
+      <path d="M-30-16L0 0 33-29" stroke="#352366" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"/>
+      <circle r="10" fill="url(#coral)"/>
+      <circle r="4" fill="#fff1d2"/>
+    </g>
+    <path d="M-75-31A81 81 0 0 1-19-79" stroke="#fff5df" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>
+  </g>
+</svg>

@@ -1,39 +1,65 @@
-# Календарь звонков (продолжение)
+# Созвон · Календарь звонков (продолжение)
 
+[![hexlet-check](https://github.com/0x100/ai-for-developers-project-387/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/0x100/ai-for-developers-project-387/actions/workflows/hexlet-check.yml)
+[![Check](https://github.com/0x100/ai-for-developers-project-387/actions/workflows/check.yml/badge.svg)](https://github.com/0x100/ai-for-developers-project-387/actions/workflows/check.yml)
 
-[![hexlet-check](https://github.com/0x100/ai-for-developers-project-387/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/0x100/ai-for-developers-project-387/actions)
+[Открыть демо первой версии](https://calendar.45.132.185.57.nip.io/) · [Календарь владельца](https://calendar.45.132.185.57.nip.io/#owner)
 
-Интегрируйте работу агентов в GitHub проект
+[Учебный проект Хекслета](https://ru.hexlet.io/programs/ai-for-developers).
+Один владелец, общий календарь, запись без регистрации.
 
-Учебный проект Хекслета: https://ru.hexlet.io/programs/ai-for-developers
-Как это должно работать: https://files.hexlet.app/a/2ipc5m
+## Сценарий
 
-## Стек
+1. Откройте «Владельцу» и создайте тип встречи с идентификатором `review`, названием «Разбор проекта», описанием и длительностью 60 минут.
+2. В каталоге выберите «Разбор проекта», завтрашнюю дату и свободное время, например 14:00. Укажите псевдоним и подтвердите запись.
+3. Проверьте подтверждение и откройте «Владельцу». В списке появится встреча с 14:00 до 15:00. Для другого типа встречи начало в 14:30 уже недоступно, в 15:00 можно записаться.
 
-- Разное
+Расписание открыто на 14 дней с завтрашнего дня, ежедневно с 09:00 до 18:00 МСК (UTC+3). Время начала кратно 15 минутам.
+Все страницы публичны. Используйте вымышленные имена. После перезапуска процесса созданные типы встреч и бронирования сбрасываются.
 
-## Установка
+## Локальный запуск
 
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
+Нужен Node.js 26.13.0. Сервер использует встроенный HTTP-модуль, клиент собирается Vite.
 
-```bash
-git clone https://github.com/0x100/ai-for-developers-project-387.git
-cd ai-for-developers-project-387
+```sh
+npm ci
+npm run build
+npm start
 ```
 
-## Использование
+Откройте [localhost:8080](http://localhost:8080). Для смены порта задайте `PORT`.
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+## Проверки
 
----
+```sh
+npx playwright install chromium --only-shell
+npm run check
+```
 
-<details>
-<summary>Автоматические тесты Хекслета</summary>
+Общая команда собирает клиент, запускает Oxlint, проверку типов, тесты HTTP и Playwright с настоящим сервером.
 
-Тесты запускаются на каждый коммит. За запуск отвечает файл `.github/workflows/hexlet-check.yml` — не удаляйте и не переименовывайте ни его, ни репозиторий.
+## Контракт и задачи
 
-</details>
+[Трекер продолжения](https://github.com/0x100/ai-for-developers-project-387/issues) · [Схема работы агентов](https://files.hexlet.app/a/2ipc5m).
+Основа — [проект 386](https://github.com/0x100/ai-for-developers-project-386/tree/c0d02abd63c706d18585c630078c4c21e828ab81).
 
-## О Хекслете
+[Карта решений](https://github.com/0x100/ai-for-developers-project-386/issues/2) и [спецификация с тикетами](https://github.com/0x100/ai-for-developers-project-386/issues/6) описывают границы проекта. В [словаре](GLOSSARY.md) собраны термины, в [ADR](docs/adr/) — причины принятых решений.
 
-[Хекслет](https://ru.hexlet.io/) — школа программирования: авторские программы обучения с практикой, поддержкой наставников и реальными проектами, которые остаются в резюме. Этот репозиторий — один из таких проектов.
+Измените [TypeSpec](contract/main.tsp) и выполните `npm run generate`. Команда заново создаст `generated/openapi.json` и клиент `generated/sdk/`. Сборка запускает генерацию автоматически. В браузере используйте функции SDK. Ответы сервера проверяются по HTTP.
+
+## Docker
+
+```sh
+docker build -t call-calendar .
+docker run --rm -p 127.0.0.1:8080:8080 -e PORT=8080 call-calendar
+```
+
+Контейнер запускает приложение без внешней базы. Используйте один экземпляр, иначе разные процессы не увидят занятое время друг друга.
+
+## Публикация демо
+
+Демо работает за Caddy. На сервере без Docker служба `hexlet-calendar` запускает Node.js из файловой системы того же образа через `RootDirectory` в systemd. Приложение слушает только локальный адрес. Обновляйте демо отдельно после сборки образа. Отправка в GitHub запускает проверки и подготовку релиза.
+
+## MCP для альтернативного размещения
+
+Для развёртывания на Render скопируйте [шаблон Codex](.codex/config.toml.example) в `.codex/config.toml`, если локального файла ещё нет. Иначе перенесите в него секцию `mcp_servers.render`. Перед запуском Codex задайте `RENDER_API_KEY` через менеджер секретов. Не добавляйте ключ в файл или Git. После подключения [Render MCP](https://render.com/docs/mcp-server) проверьте доступные рабочие пространства. Для демо выберите Docker, ветку `main`, проверку доступности по `/` и тариф Free. Если инструмент не предлагает Free, остановитесь до создания сервиса.

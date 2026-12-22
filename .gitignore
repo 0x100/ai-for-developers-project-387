@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+dist/
+generated/
+test-results/
+playwright-report/
+.env*
+.codex/config.toml

@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "no-restricted-globals": [
+      "error",
+      {
+        "globals": [
+          { "name": "fetch", "message": "Используйте сгенерированный SDK." },
+          { "name": "XMLHttpRequest", "message": "Используйте сгенерированный SDK." }
+        ],
+        "checkGlobalObject": true
+      }
+    ]
+  }
+}
